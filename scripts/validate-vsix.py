@@ -12,7 +12,7 @@ if not re.fullmatch(r'\d+\.\d+\.\d+', version):
 package = Path('releases') / f"{manifest['name']}-{version}.vsix"
 with ZipFile(root / package) as archive:
     bundled = json.loads(archive.read('extension/package.json'))
-    for field in ['name', 'publisher', 'version']:
+    for field in ['name', 'displayName', 'publisher', 'version']:
         if bundled[field] != manifest[field]:
             raise ValueError(f'VSIX {field} differs from package.json')
     for folder in ['src', 'syntaxes', 'snippets', 'icons']:
