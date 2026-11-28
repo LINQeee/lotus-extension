@@ -1,0 +1,46 @@
+{
+    "Function": {
+        "prefix": "fn",
+        "body": [
+            "fn ${1:name}(${2:value: int}): ${3:int} {",
+            "    ${0:return value}",
+            "}"
+        ]
+    },
+    "Class": {
+        "prefix": "class",
+        "body": [
+            "class ${1:Name} {",
+            "    ${2:value}: ${3:int} = ${4:0}",
+            "",
+            "    fn ${5:method}() {",
+            "        $0",
+            "    }",
+            "}"
+        ]
+    },
+    "Range loop": {
+        "prefix": "for",
+        "body": [
+            "for ${1:i} in ${2:0}..${3:10} {",
+            "    $0",
+            "}"
+        ]
+    },
+    "Condition": {
+        "prefix": "if",
+        "body": [
+            "if ${1:condition} {",
+            "    $0",
+            "}"
+        ]
+    },
+    "While loop": {
+        "prefix": "while",
+        "body": [
+            "while ${1:condition} {",
+            "    $0",
+            "}"
+        ]
+    }
+}

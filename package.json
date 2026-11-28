@@ -1,0 +1,113 @@
+{
+    "name": "lotus-extension",
+    "displayName": "Lotus",
+    "description": "Language support for Lotus: highlighting, completion, navigation and compiler diagnostics",
+    "version": "0.1.0",
+    "publisher": "LINQeee",
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "categories": [
+        "Programming Languages",
+        "Snippets"
+    ],
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/LINQeee/lotus-extension.git"
+    },
+    "main": "./src/extension.js",
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": "limited",
+            "description": "Syntax and navigation work; compiler execution requires workspace trust"
+        },
+        "virtualWorkspaces": {
+            "supported": false
+        }
+    },
+    "contributes": {
+        "languages": [
+            {
+                "id": "lotus",
+                "aliases": [
+                    "Lotus",
+                    "lotus"
+                ],
+                "extensions": [
+                    ".lt"
+                ],
+                "configuration": "./language-configuration.json",
+                "icon": {
+                    "light": "./icons/lotus.svg",
+                    "dark": "./icons/lotus.svg"
+                }
+            }
+        ],
+        "grammars": [
+            {
+                "language": "lotus",
+                "scopeName": "source.lotus",
+                "path": "./syntaxes/lotus.tmLanguage.json"
+            }
+        ],
+        "snippets": [
+            {
+                "language": "lotus",
+                "path": "./snippets/lotus.json"
+            }
+        ],
+        "commands": [
+            {
+                "command": "lotus.check",
+                "title": "Lotus: Check Current File"
+            },
+            {
+                "command": "lotus.run",
+                "title": "Lotus: Run Current File"
+            },
+            {
+                "command": "lotus.build",
+                "title": "Lotus: Build Current File"
+            }
+        ],
+        "configuration": {
+            "title": "Lotus",
+            "properties": {
+                "lotus.compilerPath": {
+                    "type": "string",
+                    "default": "lotus",
+                    "description": "Compiler executable in PATH, or an absolute/workspace-relative path",
+                    "scope": "resource"
+                },
+                "lotus.librariesPath": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional runtime library directory passed as --libs",
+                    "scope": "resource"
+                },
+                "lotus.diagnostics.enabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Check saved Lotus files on open and save",
+                    "scope": "resource"
+                },
+                "lotus.diagnostics.timeout": {
+                    "type": "number",
+                    "default": 10000,
+                    "minimum": 100,
+                    "description": "Compiler check timeout in milliseconds",
+                    "scope": "resource"
+                }
+            }
+        }
+    },
+    "scripts": {
+        "test": "node --test test/*.test.js",
+        "package": "vsce package --no-dependencies"
+    },
+    "devDependencies": {
+        "@vscode/vsce": "^3.0.0",
+        "vscode-textmate": "^9.0.0",
+        "vscode-oniguruma": "^2.0.1"
+    }
+}

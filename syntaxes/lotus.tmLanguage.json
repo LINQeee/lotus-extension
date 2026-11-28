@@ -1,0 +1,93 @@
+{
+    "name": "Lotus",
+    "scopeName": "source.lotus",
+    "patterns": [
+        {
+            "name": "comment.line.double-slash.lotus",
+            "begin": "//",
+            "end": "$"
+        },
+        {
+            "name": "comment.block.lotus",
+            "begin": "/\\*",
+            "end": "\\*/"
+        },
+        {
+            "name": "string.quoted.double.lotus",
+            "begin": "\"",
+            "end": "\"",
+            "patterns": [
+                {
+                    "name": "constant.character.escape.lotus",
+                    "match": "\\\\."
+                }
+            ]
+        },
+        {
+            "name": "string.quoted.single.lotus",
+            "begin": "'",
+            "end": "'",
+            "patterns": [
+                {
+                    "name": "constant.character.escape.lotus",
+                    "match": "\\\\."
+                }
+            ]
+        },
+        {
+            "match": "\\b(class)\\s+([A-Za-z_]\\w*)",
+            "captures": {
+                "1": {
+                    "name": "storage.type.class.lotus"
+                },
+                "2": {
+                    "name": "entity.name.type.class.lotus"
+                }
+            }
+        },
+        {
+            "match": "\\b(fn)\\s+([A-Za-z_]\\w*)",
+            "captures": {
+                "1": {
+                    "name": "storage.type.function.lotus"
+                },
+                "2": {
+                    "name": "entity.name.function.lotus"
+                }
+            }
+        },
+        {
+            "name": "storage.type.lotus",
+            "match": "\\b(int|long|float|double|bool|string)\\b"
+        },
+        {
+            "name": "keyword.control.lotus",
+            "match": "\\b(if|else|while|for|in|step|break|continue|next|return|new)\\b"
+        },
+        {
+            "name": "variable.language.this.lotus",
+            "match": "\\bthis\\b"
+        },
+        {
+            "name": "constant.language.boolean.lotus",
+            "match": "\\b(true|false)\\b"
+        },
+        {
+            "name": "constant.numeric.lotus",
+            "match": "\\b\\d+(?:\\.(?!\\.)\\d*)?[lLfFdD]?\\b"
+        },
+        {
+            "name": "entity.name.function.lotus",
+            "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+        },
+        {
+            "name": "keyword.operator.lotus",
+            "match": "\\*\\*|\\.\\.|[+*/%=!<>|&@-]"
+        },
+        {
+            "name": "punctuation.section.lotus",
+            "match": "[{}()\\[\\],.:]"
+        }
+    ],
+    "repository": {}
+}
