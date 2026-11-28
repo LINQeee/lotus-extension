@@ -3,91 +3,313 @@
     "scopeName": "source.lotus",
     "patterns": [
         {
-            "name": "comment.line.double-slash.lotus",
-            "begin": "//",
-            "end": "$"
-        },
-        {
-            "name": "comment.block.lotus",
-            "begin": "/\\*",
-            "end": "\\*/"
-        },
-        {
-            "name": "string.quoted.double.lotus",
-            "begin": "\"",
-            "end": "\"",
+            "include": "#code"
+        }
+    ],
+    "repository": {
+        "code": {
             "patterns": [
                 {
-                    "name": "constant.character.escape.lotus",
-                    "match": "\\\\."
+                    "include": "#literals"
+                },
+                {
+                    "include": "#class"
+                },
+                {
+                    "include": "#function"
+                },
+                {
+                    "match": "(?<=\\))\\s*(:)\\s*([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.separator.type.lotus"
+                        },
+                        "2": {
+                            "patterns": [
+                                {
+                                    "name": "storage.type.lotus",
+                                    "match": "\\b(int|long|float|double|bool|string)\\b"
+                                },
+                                {
+                                    "name": "entity.name.type.class.lotus",
+                                    "match": "[A-Za-z_]\\w*"
+                                },
+                                {
+                                    "name": "punctuation.section.brackets.lotus",
+                                    "match": "[\\[\\]]"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "storage.type.lotus",
+                    "match": "\\b(int|long|float|double|bool|string)\\b"
+                },
+                {
+                    "name": "keyword.control.lotus",
+                    "match": "\\b(if|else|while|for|in|step|break|continue|next|return|new)\\b"
+                },
+                {
+                    "name": "variable.language.this.lotus",
+                    "match": "\\bthis\\b"
+                },
+                {
+                    "name": "constant.language.boolean.lotus",
+                    "match": "\\b(true|false)\\b"
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)\\s+([A-Za-z_]\\w*)(?=\\s*=)",
+                    "captures": {
+                        "1": {
+                            "patterns": [
+                                {
+                                    "name": "storage.type.lotus",
+                                    "match": "\\b(int|long|float|double|bool|string)\\b"
+                                },
+                                {
+                                    "name": "entity.name.type.class.lotus",
+                                    "match": "[A-Za-z_]\\w*"
+                                },
+                                {
+                                    "name": "punctuation.section.brackets.lotus",
+                                    "match": "[\\[\\]]"
+                                }
+                            ]
+                        },
+                        "2": {
+                            "name": "variable.other.readwrite.lotus"
+                        }
+                    }
+                },
+                {
+                    "match": "(\\.)\\s*([A-Za-z_]\\w*)(?=\\s*\\()",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.lotus"
+                        },
+                        "2": {
+                            "name": "entity.name.function.lotus"
+                        }
+                    }
+                },
+                {
+                    "match": "(\\.)\\s*([A-Za-z_]\\w*)",
+                    "captures": {
+                        "1": {
+                            "name": "punctuation.accessor.lotus"
+                        },
+                        "2": {
+                            "name": "variable.other.property.lotus"
+                        }
+                    }
+                },
+                {
+                    "name": "variable.other.property.lotus",
+                    "match": "\\b[A-Za-z_]\\w*(?=\\s*:)"
+                },
+                {
+                    "name": "support.function.lotus",
+                    "match": "\\b(print|input|toInt|toBool|randomNum)(?=\\s*\\()"
+                },
+                {
+                    "name": "entity.name.function.lotus",
+                    "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
+                },
+                {
+                    "name": "entity.name.type.class.lotus",
+                    "match": "\\b[A-Za-z_]\\w*(?=\\s*\\{)"
+                },
+                {
+                    "name": "constant.numeric.lotus",
+                    "match": "\\b\\d+(?:\\.(?!\\.)\\d*)?[lLfFdD]?\\b"
+                },
+                {
+                    "name": "keyword.operator.lotus",
+                    "match": "\\*\\*|\\.\\.|[+*/%=!<>|&@-]"
+                },
+                {
+                    "name": "meta.block.lotus",
+                    "begin": "\\{",
+                    "beginCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.begin.lotus"
+                        }
+                    },
+                    "end": "\\}",
+                    "endCaptures": {
+                        "0": {
+                            "name": "punctuation.section.block.end.lotus"
+                        }
+                    },
+                    "patterns": [
+                        {
+                            "include": "#code"
+                        }
+                    ]
+                },
+                {
+                    "name": "punctuation.section.lotus",
+                    "match": "[()\\[\\],.:]"
+                },
+                {
+                    "name": "variable.other.readwrite.lotus",
+                    "match": "\\b[A-Za-z_]\\w*\\b"
                 }
             ]
         },
-        {
-            "name": "string.quoted.single.lotus",
-            "begin": "'",
-            "end": "'",
-            "patterns": [
-                {
-                    "name": "constant.character.escape.lotus",
-                    "match": "\\\\."
-                }
-            ]
-        },
-        {
-            "match": "\\b(class)\\s+([A-Za-z_]\\w*)",
-            "captures": {
+        "class": {
+            "name": "meta.class.lotus",
+            "begin": "\\b(class)\\s+([A-Za-z_]\\w*)\\s*(\\{)",
+            "beginCaptures": {
                 "1": {
                     "name": "storage.type.class.lotus"
                 },
                 "2": {
                     "name": "entity.name.type.class.lotus"
+                },
+                "3": {
+                    "name": "punctuation.section.block.begin.lotus"
                 }
-            }
+            },
+            "end": "\\}",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.section.block.end.lotus"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#literals"
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.other.property.lotus"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.type.lotus"
+                        },
+                        "3": {
+                            "patterns": [
+                                {
+                                    "name": "storage.type.lotus",
+                                    "match": "\\b(int|long|float|double|bool|string)\\b"
+                                },
+                                {
+                                    "name": "entity.name.type.class.lotus",
+                                    "match": "[A-Za-z_]\\w*"
+                                },
+                                {
+                                    "name": "punctuation.section.brackets.lotus",
+                                    "match": "[\\[\\]]"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "include": "#code"
+                }
+            ]
         },
-        {
-            "match": "\\b(fn)\\s+([A-Za-z_]\\w*)",
-            "captures": {
+        "function": {
+            "name": "meta.function.parameters.lotus",
+            "begin": "\\b(fn)\\s+([A-Za-z_]\\w*)\\s*(\\()",
+            "beginCaptures": {
                 "1": {
                     "name": "storage.type.function.lotus"
                 },
                 "2": {
                     "name": "entity.name.function.lotus"
+                },
+                "3": {
+                    "name": "punctuation.section.parameters.begin.lotus"
                 }
-            }
+            },
+            "end": "\\)",
+            "endCaptures": {
+                "0": {
+                    "name": "punctuation.section.parameters.end.lotus"
+                }
+            },
+            "patterns": [
+                {
+                    "include": "#literals"
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)",
+                    "captures": {
+                        "1": {
+                            "name": "variable.parameter.lotus"
+                        },
+                        "2": {
+                            "name": "punctuation.separator.type.lotus"
+                        },
+                        "3": {
+                            "patterns": [
+                                {
+                                    "name": "storage.type.lotus",
+                                    "match": "\\b(int|long|float|double|bool|string)\\b"
+                                },
+                                {
+                                    "name": "entity.name.type.class.lotus",
+                                    "match": "[A-Za-z_]\\w*"
+                                },
+                                {
+                                    "name": "punctuation.section.brackets.lotus",
+                                    "match": "[\\[\\]]"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "variable.parameter.lotus",
+                    "match": "[A-Za-z_]\\w*"
+                },
+                {
+                    "name": "punctuation.separator.comma.lotus",
+                    "match": ","
+                }
+            ]
         },
-        {
-            "name": "storage.type.lotus",
-            "match": "\\b(int|long|float|double|bool|string)\\b"
-        },
-        {
-            "name": "keyword.control.lotus",
-            "match": "\\b(if|else|while|for|in|step|break|continue|next|return|new)\\b"
-        },
-        {
-            "name": "variable.language.this.lotus",
-            "match": "\\bthis\\b"
-        },
-        {
-            "name": "constant.language.boolean.lotus",
-            "match": "\\b(true|false)\\b"
-        },
-        {
-            "name": "constant.numeric.lotus",
-            "match": "\\b\\d+(?:\\.(?!\\.)\\d*)?[lLfFdD]?\\b"
-        },
-        {
-            "name": "entity.name.function.lotus",
-            "match": "\\b[A-Za-z_]\\w*(?=\\s*\\()"
-        },
-        {
-            "name": "keyword.operator.lotus",
-            "match": "\\*\\*|\\.\\.|[+*/%=!<>|&@-]"
-        },
-        {
-            "name": "punctuation.section.lotus",
-            "match": "[{}()\\[\\],.:]"
+        "literals": {
+            "patterns": [
+                {
+                    "name": "comment.line.double-slash.lotus",
+                    "begin": "//",
+                    "end": "$"
+                },
+                {
+                    "name": "comment.block.lotus",
+                    "begin": "/\\*",
+                    "end": "\\*/"
+                },
+                {
+                    "name": "string.quoted.double.lotus",
+                    "begin": "\"",
+                    "end": "\"",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.lotus",
+                            "match": "\\\\."
+                        }
+                    ]
+                },
+                {
+                    "name": "string.quoted.single.lotus",
+                    "begin": "'",
+                    "end": "'",
+                    "patterns": [
+                        {
+                            "name": "constant.character.escape.lotus",
+                            "match": "\\\\."
+                        }
+                    ]
+                }
+            ]
         }
-    ],
-    "repository": {}
+    }
 }

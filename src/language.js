@@ -44,7 +44,9 @@ const analyze = text => {
             add(match, match[2], 'variable', match[1], scopeAt(match.index), undefined, 2)
     for (const cls of symbols.filter(symbol => symbol.kind === 'class')) {
         for (const match of source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*(?:\[\])?)/gd))
-            if (scopeAt(match.index) === cls.body) add(match, match[1], 'field', match[2], cls.body)
+            if (scopeAt(match.index) === cls.body && !symbols.some(symbol => symbol.kind === 'function' &&
+                symbol.offset < match.index && match.index < symbol.body.start))
+                add(match, match[1], 'field', match[2], cls.body)
     }
     const visible = offset => {
         const scopesHere = new Set()
@@ -70,12 +72,44 @@ const analyze = text => {
     return { source, symbols, visible, members }
 }
 
+const semanticTokens = text => {
+    const model = analyze(text)
+    const declarations = new Map(model.symbols.map(symbol => [symbol.offset, symbol]))
+    const classes = model.symbols.filter(symbol => symbol.kind === 'class')
+    const kinds = { field: 'property', variable: 'variable', parameter: 'parameter', class: 'class', function: 'function' }
+    const tokens = []
+    for (const match of model.source.matchAll(/\b[A-Za-z_]\w*\b/g)) {
+        const name = match[0]
+        if (keywords.includes(name)) continue
+        const before = model.source.slice(0, match.index)
+        const after = model.source.slice(match.index + name.length)
+        const declaration = declarations.get(match.index)
+        let symbol = declaration
+        let type
+        const modifiers = declaration ? ['declaration'] : []
+        if (/\.\s*$/.test(before)) type = /^\s*\(/.test(after) ? 'method' : 'property'
+        else if (!declaration && /^\s*:/.test(after)) type = 'property'
+        else {
+            symbol ||= model.visible(match.index).find(item => item.name === name)
+            if (symbol) {
+                type = kinds[symbol.kind]
+                if (type === 'function' && classes.some(cls => cls.body === symbol.scope)) type = 'method'
+            } else if (builtins[name] && /^\s*\(/.test(after)) {
+                type = 'function'
+                modifiers.push('defaultLibrary')
+            }
+        }
+        if (type) tokens.push({ offset: match.index, length: name.length, type, modifiers })
+    }
+    return tokens
+}
+
 const parseDiagnostic = (stderr, text, failed = false) => {
     const clean = stderr.replace(/\x1b\[[0-9;]*m/g, '')
-    const message = /^error:\s*(.+)$/m.exec(clean)?.[1] || (failed && clean.trim().split('\n')[0])
+    const message = /^error:\s*(.+)$/im.exec(clean)?.[1] || (failed && clean.trim().split('\n')[0])
     if (!message) return null
     const location = /^\s*--> .+:(\d+):(\d+)\s*$/m.exec(clean)
-    if (!location) return { message, line: 0, start: 0, end: 1 }
+    if (!location) return { message }
     const lines = text.split('\n')
     const line = Math.min(Math.max(0, Number(location[1]) - 1), lines.length - 1)
     const bytes = Buffer.from(lines[line])
@@ -86,4 +120,4 @@ const parseDiagnostic = (stderr, text, failed = false) => {
     return { message, line, start, end }
 }
 
-module.exports = { keywords, builtins, mask, analyze, parseDiagnostic }
+module.exports = { keywords, builtins, mask, analyze, semanticTokens, parseDiagnostic }

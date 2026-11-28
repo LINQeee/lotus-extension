@@ -25,6 +25,20 @@ print(user.name)
     const definitions = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', uri, position)
     assert.equal(definitions[0].range.start.line, 1)
 
+    const legend = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend', uri)
+    const semantic = await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens', uri)
+    const decoded = []
+    let line = 0
+    let column = 0
+    for (let i = 0; i < semantic.data.length; i += 5) {
+        column = semantic.data[i] ? semantic.data[i + 1] : column + semantic.data[i + 1]
+        line += semantic.data[i]
+        decoded.push({ line, column, type: legend.tokenTypes[semantic.data[i + 3]] })
+    }
+    assert.ok(decoded.some(token => token.line === 6 && token.column === 0 && token.type === 'class'))
+    assert.ok(decoded.some(token => token.line === 6 && token.column === 12 && token.type === 'class'))
+    assert.ok(decoded.some(token => token.line === 7 && token.column === 11 && token.type === 'property'))
+
     const errors = new Promise((resolve, reject) => {
         const timeout = setTimeout(() => {
             subscription.dispose()
@@ -41,12 +55,66 @@ print(user.name)
     const edit = new vscode.WorkspaceEdit()
     edit.insert(uri, document.positionAt(source.length), 'print(missing)\n')
     await vscode.workspace.applyEdit(edit)
-    await document.save()
     const diagnostics = await errors
     assert.equal(diagnostics[0].source, 'lotus')
     assert.equal(diagnostics[0].range.start.line, 8)
     assert.match(diagnostics[0].message, /missing/)
-    console.log('Lotus Extension Host: completion, definition and configured compiler diagnostics passed')
+    assert.ok(document.isDirty)
+    assert.equal(Buffer.from(await vscode.workspace.fs.readFile(uri)).toString(), source)
+    const correction = new vscode.WorkspaceEdit()
+    correction.replace(uri, new vscode.Range(document.positionAt(source.length), document.positionAt(document.getText().length)), 'print(otherMissing)\n')
+    await vscode.workspace.applyEdit(correction)
+    const correctedDeadline = Date.now() + 10000
+    while (!vscode.languages.getDiagnostics(uri).some(item => /otherMissing/.test(item.message)) && Date.now() < correctedDeadline)
+        await new Promise(resolve => setTimeout(resolve, 50))
+    assert.equal(vscode.languages.getDiagnostics(uri).length, 1)
+    assert.match(vscode.languages.getDiagnostics(uri)[0].message, /otherMissing/)
+    const fix = new vscode.WorkspaceEdit()
+    fix.replace(uri, new vscode.Range(document.positionAt(source.length), document.positionAt(document.getText().length)), 'print(user.name)\n')
+    await vscode.workspace.applyEdit(fix)
+    await new Promise(resolve => setTimeout(resolve, 700))
+    assert.equal(vscode.languages.getDiagnostics(uri).length, 0)
+    assert.ok(document.isDirty)
+    assert.equal(Buffer.from(await vscode.workspace.fs.readFile(uri)).toString(), source)
+    const legacyUri = vscode.Uri.joinPath(folder, 'legacy.lt')
+    await vscode.workspace.fs.writeFile(legacyUri, Buffer.from(`// legacy declaration
+
+type Value {
+    number: int
+}
+`))
+    const legacyDocument = await vscode.workspace.openTextDocument(legacyUri)
+    await vscode.window.showTextDocument(legacyDocument)
+    const deadline = Date.now() + 10000
+    while (!vscode.languages.getDiagnostics(legacyUri).length && Date.now() < deadline)
+        await new Promise(resolve => setTimeout(resolve, 50))
+    const legacyErrors = vscode.languages.getDiagnostics(legacyUri)
+    assert.equal(legacyErrors.length, 1)
+    assert.match(legacyErrors[0].message, /Unknown type 'type'/)
+    assert.equal(legacyErrors[0].range.start.line, 2)
+    assert.equal(legacyErrors[0].range.end.character, 4)
+    const untitled = await vscode.workspace.openTextDocument({ language: 'lotus', content: 'print(unsavedName)\n' })
+    await vscode.window.showTextDocument(untitled)
+    await vscode.commands.executeCommand('lotus.check')
+    assert.ok(untitled.isUntitled)
+    assert.match(vscode.languages.getDiagnostics(untitled.uri)[0].message, /unsavedName/)
+
+    // A compiler without locations must not underline the first character
+    const mockCompiler = vscode.Uri.joinPath(folder, 'check')
+    await vscode.workspace.fs.writeFile(mockCompiler, Buffer.from(`process.stderr.write('Error: Unknown symbol: .\\n')
+process.exitCode = 1
+`))
+    const settings = vscode.workspace.getConfiguration('lotus', legacyUri)
+    const compilerPath = settings.get('compilerPath')
+    try {
+        await settings.update('compilerPath', 'node', vscode.ConfigurationTarget.Workspace)
+        await vscode.window.showTextDocument(legacyDocument)
+        await vscode.commands.executeCommand('lotus.check')
+        assert.equal(vscode.languages.getDiagnostics(legacyUri).length, 0)
+    } finally {
+        await settings.update('compilerPath', compilerPath, vscode.ConfigurationTarget.Workspace)
+    }
+    console.log('Lotus Extension Host: highlighting, live unsaved diagnostics, positions and legacy failures passed')
 }
 
 module.exports = { run }

@@ -1,0 +1,70 @@
+name: Release VSIX
+
+on:
+  push:
+    branches: [main]
+    paths: ['releases/*.vsix']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lotus-extension-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      package: ${{ steps.package.outputs.package }}
+      tag: ${{ steps.package.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: python3 -m unittest discover -s test -p '*_test.py'
+      - name: Validate the committed VSIX
+        id: package
+        run: python3 scripts/validate-vsix.py
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.package.outputs.package }}
+          TAG: ${{ steps.package.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/existing-release"
+            gh release download "$TAG" --pattern "$(basename "$PACKAGE")" --dir "$RUNNER_TEMP/existing-release"
+            cmp "$PACKAGE" "$RUNNER_TEMP/existing-release/$(basename "$PACKAGE")"
+          else
+            gh release create "$TAG" "$PACKAGE" --target "$GITHUB_SHA" --title "Lotus $TAG" --generate-notes
+          fi
+      - name: Marketplace setup status
+        if: vars.MARKETPLACE_ENABLED != 'true'
+        run: echo 'Marketplace publication is disabled. Create the publisher and Trusted Publishing policy, set MARKETPLACE_ENABLED=true, then run this workflow again.' >> "$GITHUB_STEP_SUMMARY"
+
+  marketplace:
+    needs: release
+    if: vars.MARKETPLACE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publish the same VSIX to Marketplace
+        env:
+          PACKAGE: ${{ needs.release.outputs.package }}
+        run: npx --no-install vsce publish --oidc --packagePath "$PACKAGE" --skip-duplicate --skip-license
