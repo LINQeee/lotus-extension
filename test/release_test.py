@@ -17,11 +17,11 @@ class ReleaseValidationTest(unittest.TestCase):
         (self.root / 'src').mkdir()
         (self.root / 'src/extension.js').write_text('original')
         (self.root / 'language-configuration.json').write_text('{}')
-        self.manifest = {'name': 'lotus-extension', 'publisher': 'LINQeee', 'version': '0.1.1'}
+        self.manifest = {'name': 'lotus-extension', 'publisher': 'LINQe', 'version': '0.1.1'}
         (self.root / 'package.json').write_text(json.dumps(self.manifest))
         shutil.copy(Path(__file__).resolve().parents[1] / 'scripts/validate-vsix.py', self.root / 'scripts')
 
-    def validate(self, publisher='LINQeee', source='original', nested=False):
+    def validate(self, publisher='LINQe', source='original', nested=False):
         with ZipFile(self.root / 'releases/lotus-extension-0.1.1.vsix', 'w') as archive:
             archive.writestr('extension/package.json', json.dumps({**self.manifest, 'publisher': publisher}))
             archive.writestr('extension/src/extension.js', source)

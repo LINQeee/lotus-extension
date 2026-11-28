@@ -2,8 +2,8 @@
     "name": "lotus-extension",
     "displayName": "Lotus",
     "description": "Language support for Lotus: highlighting, completion, navigation and compiler diagnostics",
-    "version": "0.1.1",
-    "publisher": "LINQeee",
+    "version": "0.1.2",
+    "publisher": "LINQe",
     "engines": {
         "vscode": "^1.85.0"
     },
