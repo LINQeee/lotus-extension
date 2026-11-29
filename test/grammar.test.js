@@ -13,6 +13,8 @@ test('TextMate grammar tokenizes classes, strings, comments and ranges', async (
     })
     const grammar = await registry.loadGrammar('source.lotus')
     for (const [source, fragment, expected] of [
+        ['a && b', '&&', 'keyword.operator.lotus'],
+        ['a || b', '||', 'keyword.operator.lotus'],
         ['class User {', 'User', 'entity.name.type.class.lotus'],
         ['fn greet(): string {', 'greet', 'entity.name.function.lotus'],
         ['print("class Fake")', 'class', 'string.quoted.double.lotus'],

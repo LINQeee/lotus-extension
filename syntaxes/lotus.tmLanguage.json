@@ -126,7 +126,7 @@
                 },
                 {
                     "name": "keyword.operator.lotus",
-                    "match": "\\*\\*|\\.\\.|[+*/%=!<>|&@-]"
+                    "match": "&&|\\|\\||\\*\\*|\\.\\.|[+*/%=!<>@-]"
                 },
                 {
                     "name": "meta.block.lotus",
