@@ -37,7 +37,7 @@ test('TextMate grammar tokenizes classes, strings, comments and ranges', async (
     let stack
     for (const [source, fragment, expected] of [
         ['class Group {', 'Group', 'entity.name.type.class.lotus'],
-        ['    value: Value', 'Value', 'entity.name.type.class.lotus'],
+        ['    Value value', 'Value', 'entity.name.type.class.lotus'],
         ['    fn read(', 'read', 'entity.name.function.lotus'],
         ['        input: Value', 'input', 'variable.parameter.lotus'],
         ['    ): Value {', 'Value', 'entity.name.type.class.lotus'],

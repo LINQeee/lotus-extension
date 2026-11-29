@@ -183,15 +183,12 @@
                     "include": "#literals"
                 },
                 {
-                    "match": "\\b([A-Za-z_]\\w*)\\s*(:)\\s*([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)",
+                    "include": "#function"
+                },
+                {
+                    "match": "\\b([A-Za-z_]\\w*(?:\\s*\\[\\s*\\])*)\\s+([A-Za-z_]\\w*)",
                     "captures": {
                         "1": {
-                            "name": "variable.other.property.lotus"
-                        },
-                        "2": {
-                            "name": "punctuation.separator.type.lotus"
-                        },
-                        "3": {
                             "patterns": [
                                 {
                                     "name": "storage.type.lotus",
@@ -206,6 +203,9 @@
                                     "match": "[\\[\\]]"
                                 }
                             ]
+                        },
+                        "2": {
+                            "name": "variable.other.property.lotus"
                         }
                     }
                 },

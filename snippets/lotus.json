@@ -11,7 +11,7 @@
         "prefix": "class",
         "body": [
             "class ${1:Name} {",
-            "    ${2:value}: ${3:int} = ${4:0}",
+            "    ${2:int} ${3:value} = ${4:0}",
             "",
             "    fn ${5:method}() {",
             "        $0",

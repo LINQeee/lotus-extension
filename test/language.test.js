@@ -10,13 +10,13 @@ test('ignores declarations in strings and comments without shifting offsets', ()
 
 test('completes fields and methods for variables, this and nested receivers', () => {
     const source = `class User {
-    name: string
+    string name
     fn greet(): string {
         return this.name
     }
 }
 class Group {
-    user: User
+    User user
 }
 Group group = { user: { name: "Alex" } }
 group.user.`
@@ -75,7 +75,7 @@ User User = User {}`
 test('semantic highlighting distinguishes class references, parameters, variables and members', () => {
     const source = `// Value should remain a comment
 class Value {
-    number: int
+    int number
     fn add(amount: int): int {
         return this.number + amount
     }
@@ -118,4 +118,35 @@ print(value)
     const tokens = semanticTokens(source)
     assert.equal(tokens.find(token => token.offset === source.indexOf('print(value)') + 6).type, 'parameter')
     assert.equal(tokens.find(token => token.offset === source.lastIndexOf('print(value)') + 6).type, 'variable')
+})
+
+
+test('completes variable-style class fields once and preserves their types and offsets', () => {
+    const source = `class Console {
+    int num = 2
+    string title
+    int[] values = [1]
+
+    fn log(message: string) {
+        int local = 3
+        print(message)
+        this.
+    }
+}
+Console console = {}
+console.`
+    const model = analyze(source)
+    const members = model.members('console', source.length)
+    assert.deepEqual(members.map(item => item.name).sort(), ['log', 'num', 'title', 'values'])
+    assert.deepEqual(model.members('this', source.indexOf('this.')).map(item => item.name).sort(),
+        ['log', 'num', 'title', 'values'])
+    for (const [name, type] of [['num', 'int'], ['title', 'string'], ['values', 'int[]']]) {
+        const field = members.find(item => item.name === name)
+        assert.equal(field.kind, 'field')
+        assert.equal(field.type, type)
+        assert.equal(field.offset, source.indexOf(`${type} ${name}`) + type.length + 1)
+        assert.equal(model.symbols.filter(item => item.offset === field.offset).length, 1)
+        assert.equal(semanticTokens(source).find(token => token.offset === field.offset).type, 'property')
+    }
+    assert.equal(model.members('console.values', source.length)[0].name, 'length')
 })

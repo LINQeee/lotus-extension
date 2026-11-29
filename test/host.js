@@ -5,7 +5,7 @@ const run = async () => {
     const folder = vscode.workspace.workspaceFolders[0].uri
     const uri = vscode.Uri.joinPath(folder, 'example.lt')
     const source = `class User {
-    name: string = "Alex"
+    string name = "Alex"
     fn greet(): string {
         return this.name
     }

@@ -40,13 +40,15 @@ const analyze = text => {
             add({ 0: param[0], index: paramsStart + param.index }, param[1], 'parameter', param[2], body)
     }
     for (const match of source.matchAll(/\b([A-Za-z_]\w*(?:\[\])?)\s+([A-Za-z_]\w*)\s*=/gd))
-        if (!keywords.includes(match[1]) || ['int', 'long', 'float', 'double', 'bool', 'string'].includes(match[1]))
+        if ((!keywords.includes(match[1]) || ['int', 'long', 'float', 'double', 'bool', 'string'].includes(match[1])) &&
+            !symbols.some(symbol => symbol.kind === 'class' && symbol.body === scopeAt(match.index)))
             add(match, match[2], 'variable', match[1], scopeAt(match.index), undefined, 2)
     for (const cls of symbols.filter(symbol => symbol.kind === 'class')) {
-        for (const match of source.matchAll(/\b([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*(?:\[\])?)/gd))
-            if (scopeAt(match.index) === cls.body && !symbols.some(symbol => symbol.kind === 'function' &&
-                symbol.offset < match.index && match.index < symbol.body.start))
-                add(match, match[1], 'field', match[2], cls.body)
+        for (const match of source.matchAll(/\b([A-Za-z_]\w*(?:\[\])?)\s+([A-Za-z_]\w*)/gd))
+            if ((!keywords.includes(match[1]) || ['int', 'long', 'float', 'double', 'bool', 'string'].includes(match[1])) &&
+                scopeAt(match.index) === cls.body && !symbols.some(symbol => symbol.kind === 'function' &&
+                    symbol.offset < match.index && match.index < symbol.body.start))
+                add(match, match[2], 'field', match[1], cls.body, undefined, 2)
     }
     const visible = offset => {
         const scopesHere = new Set()
