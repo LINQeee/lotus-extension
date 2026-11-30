@@ -2,6 +2,6 @@
 
 # Lotus for VS Code
 
-Syntax highlighting, completion, navigation and compiler diagnostics for `.lt` files.
+Module path completion, auto imports, cross-file navigation, semantic highlighting and live compiler diagnostics for `.lt` projects.
 
 [Installation, settings and development](https://lotus-8e1f9387.mintlify.site/development/vscode)

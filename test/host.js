@@ -114,7 +114,8 @@ process.exitCode = 1
     } finally {
         await settings.update('compilerPath', compilerPath, vscode.ConfigurationTarget.Workspace)
     }
-    console.log('Lotus Extension Host: highlighting, live unsaved diagnostics, positions and legacy failures passed')
+    await require('./host-modules').run(folder)
+    console.log('Lotus Extension Host passed: editing, modules, navigation, auto imports and project diagnostics')
 }
 
 module.exports = { run }

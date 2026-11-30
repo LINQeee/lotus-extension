@@ -13,6 +13,10 @@
                     "include": "#literals"
                 },
                 {
+                    "name": "keyword.control.module.lotus",
+                    "match": "\\b(import|export|from|as)\\b"
+                },
+                {
                     "include": "#class"
                 },
                 {

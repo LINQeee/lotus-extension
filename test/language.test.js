@@ -1,10 +1,11 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { analyze, mask, semanticTokens, parseDiagnostic } = require('../src/language')
+const {analyze, semanticTokens} = require('../src/language')
+const {readDiagnostic, rangeOffsets} = require('../src/diagnostics')
 
 test('ignores declarations in strings and comments without shifting offsets', () => {
     const source = '// class Fake {}\nstring text = "fn fake() {}"\nclass Real {}'
-    assert.equal(mask(source).length, source.length)
+    assert.equal(analyze(source).symbols.find(s => s.kind === 'class').offset, source.indexOf('Real'))
     assert.deepEqual(analyze(source).symbols.filter(item => item.kind === 'class').map(item => item.name), ['Real'])
 })
 
@@ -21,8 +22,8 @@ class Group {
 Group group = { user: { name: "Alex" } }
 group.user.`
     const model = analyze(source)
-    assert.deepEqual(model.members('group.user', source.length).map(item => item.name).sort(), ['greet', 'name'])
-    assert.deepEqual(model.members('this', source.indexOf('return')).map(item => item.name).sort(), ['greet', 'name'])
+    assert.deepEqual(model.memberItems(source.length).map(item => item.name).sort(), ['greet', 'name'])
+    assert.deepEqual(model.memberItems(source.indexOf('this.') + 5).map(item => item.name).sort(), ['greet', 'name'])
 })
 
 test('respects block scopes and nearest declarations', () => {
@@ -42,23 +43,25 @@ print(value)`
 
 test('array members include read-only length', () => {
     const source = 'int[] values = [1]\nvalues.'
-    assert.equal(analyze(source).members('values', source.length)[0].name, 'length')
+    assert.equal(analyze(source).memberItems(source.length)[0].name, 'length')
 })
 
 test('diagnostic paths may contain colons and positions use UTF-16', () => {
     const text = 'print("é😀", missing)'
     const column = Buffer.byteLength(text.slice(0, text.indexOf('missing'))) + 1
-    const result = parseDiagnostic(`error: unknown name\n --> C:\\work\\file.lt:1:${column}\n  |     ^^^^^^^\n`, text)
-    assert.equal(result.start, text.indexOf('missing'))
-    assert.equal(result.end - result.start, 7)
+    const result = readDiagnostic(`error: unknown name\n --> C:\\work\\file.lt:1:${column}\n  |     ^^^^^^^\n`)
+    assert.equal(result.file, 'C:\\work\\file.lt')
+    const {start, end} = rangeOffsets(result, text)
+    assert.equal(start, text.indexOf('missing'))
+    assert.equal(end - start, 7)
     assert.equal(result.message, 'unknown name')
 })
 
 test('positionless compiler failures do not invent a source location', () => {
-    assert.deepEqual(parseDiagnostic('error: Expected token', ''), { message: 'Expected token' })
-    assert.deepEqual(parseDiagnostic('Unknown symbol: .', '// comment', true), { message: 'Unknown symbol: .' })
-    assert.deepEqual(parseDiagnostic('Error: Unknown symbol: .', '// comment', true), { message: 'Unknown symbol: .' })
-    assert.equal(parseDiagnostic('', 'int value = 1'), null)
+    assert.deepEqual(readDiagnostic('error: Expected token'), { message: 'Expected token' })
+    assert.deepEqual(readDiagnostic('Unknown symbol: .', true), { message: 'Unknown symbol: .' })
+    assert.deepEqual(readDiagnostic('Error: Unknown symbol: .', true), { message: 'Unknown symbol: .' })
+    assert.equal(readDiagnostic(''), undefined)
 })
 
 test('definition offsets point to names rather than matching declaration prefixes', () => {
@@ -68,7 +71,7 @@ User User = User {}`
     const symbols = analyze(source).symbols
     assert.equal(symbols.find(item => item.name === 'f').offset, 3)
     assert.equal(symbols.find(item => item.name === 'User').offset, source.indexOf('User User') + 5)
-    assert.equal(parseDiagnostic('Expected token', '', true).message, 'Expected token')
+    assert.equal(readDiagnostic('Expected token', true).message, 'Expected token')
 })
 
 
@@ -105,7 +108,7 @@ string text = "Value"
     assert.deepEqual(at('print').modifiers, ['defaultLibrary'])
     assert.equal(at('// Value', 3), undefined)
     assert.equal(at('"Value"', 1), undefined)
-    assert.deepEqual(analyze(source).members('value', source.length).map(item => item.name).sort(), ['add', 'number'])
+    assert.deepEqual(analyze(source).memberItems(source.indexOf('this.number') + 5).map(item => item.name).sort(), ['add', 'number'])
 })
 
 test('semantic tokens follow local shadowing', () => {
@@ -136,9 +139,9 @@ test('completes variable-style class fields once and preserves their types and o
 Console console = {}
 console.`
     const model = analyze(source)
-    const members = model.members('console', source.length)
+    const members = model.memberItems(source.length)
     assert.deepEqual(members.map(item => item.name).sort(), ['log', 'num', 'title', 'values'])
-    assert.deepEqual(model.members('this', source.indexOf('this.')).map(item => item.name).sort(),
+    assert.deepEqual(model.memberItems(source.indexOf('this.') + 5).map(item => item.name).sort(),
         ['log', 'num', 'title', 'values'])
     for (const [name, type] of [['num', 'int'], ['title', 'string'], ['values', 'int[]']]) {
         const field = members.find(item => item.name === name)
@@ -148,5 +151,5 @@ console.`
         assert.equal(model.symbols.filter(item => item.offset === field.offset).length, 1)
         assert.equal(semanticTokens(source).find(token => token.offset === field.offset).type, 'property')
     }
-    assert.equal(model.members('console.values', source.length)[0].name, 'length')
+    assert.equal(analyze(source + 'values.').memberItems(source.length + 7)[0].name, 'length')
 })

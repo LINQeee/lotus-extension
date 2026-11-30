@@ -42,5 +42,34 @@
             "    $0",
             "}"
         ]
+    },
+    "Named import": {
+        "prefix": "import",
+        "description": "Import names from a Lotus module",
+        "body": [
+            "import { ${1:name} } from \"${2:./module.lt}\"$0"
+        ]
+    },
+    "Exported function": {
+        "prefix": "exportfn",
+        "description": "Export a function from this module",
+        "body": [
+            "export fn ${1:name}(${2:value: int}): ${3:int} {",
+            "    ${0:return value}",
+            "}"
+        ]
+    },
+    "Exported class": {
+        "prefix": "exportclass",
+        "description": "Export a class from this module",
+        "body": [
+            "export class ${1:Name} {",
+            "    ${2:int} ${3:value} = ${4:0}",
+            "",
+            "    fn ${5:method}() {",
+            "        $0",
+            "    }",
+            "}"
+        ]
     }
 }

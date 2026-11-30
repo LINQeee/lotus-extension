@@ -13,6 +13,11 @@ test('TextMate grammar tokenizes classes, strings, comments and ranges', async (
     })
     const grammar = await registry.loadGrammar('source.lotus')
     for (const [source, fragment, expected] of [
+        ['export fn make() {}', 'export', 'keyword.control.module.lotus'],
+        ['import { Value as Local } from "./api.lt"', 'import', 'keyword.control.module.lotus'],
+        ['import { Value as Local } from "./api.lt"', 'as', 'keyword.control.module.lotus'],
+        ['import { Value as Local } from "./api.lt"', 'from', 'keyword.control.module.lotus'],
+        ['import { Value as Local } from "./api.lt"', './api.lt', 'string.quoted.double.lotus'],
         ['a && b', '&&', 'keyword.operator.lotus'],
         ['a || b', '||', 'keyword.operator.lotus'],
         ['class User {', 'User', 'entity.name.type.class.lotus'],

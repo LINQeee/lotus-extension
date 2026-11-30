@@ -16,6 +16,9 @@
         "url": "https://github.com/LINQeee/lotus-extension.git"
     },
     "main": "./src/extension.js",
+    "activationEvents": [
+        "workspaceContains:**/*.lt"
+    ],
     "capabilities": {
         "untrustedWorkspaces": {
             "supported": "limited",
